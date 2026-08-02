@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+ <title>Christine Joy · Booking</title>
+ <style>
+ *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+ body{background:#f5f2ed;color:#1e1e1e;min-height:100vh;overflow-x:hidden}
+ .top-bar{background:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8e2da;position:sticky;top:0;z-index:100;gap:8px;flex-wrap:wrap}
+ .top-bar .brand{font-size:18px;font-weight:500;letter-spacing:-0.3px}
+ .top-bar .brand span{font-weight:300;color:#a07c5b}
+ .top-bar .right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .live-badge{font-size:10px;background:#e8e0d8;padding:3px 10px;border-radius:40px;color:#4d3e32;display:flex;align-items:center;gap:4px}
+ .live-dot{width:6px;height:6px;background:#4caf50;border-radius:50%;animation:pulse 1.5s infinite}
+ @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+ .btn{padding:6px 14px;border:none;border-radius:30px;font-size:12px;font-weight:500;cursor:pointer;transition:0.15s;background:#1e1e1e;color:#fff}
+ .btn:active{transform:scale(0.95)}
+ .btn-outline{background:transparent;color:#1e1e1e;border:1px solid #d9d0c7}
+ .btn-outline:active{background:#f0ebe5}
+ .btn-sm{padding:4px 10px;font-size:11px}
+ .btn-success{background:#2b7a4b}
+ .btn-danger{background:#d43b3b}
+ .btn-download{background:#1a5a8a}
+ .main-layout{display:flex;min-height:calc(100vh - 56px);gap:0}
+ .left-calendar{background:#fff;padding:16px 14px;overflow-y:auto;border-right:1px solid #e8e2da;flex-shrink:0;width:28%;min-width:260px;max-width:340px}
+ .left-calendar::-webkit-scrollbar{width:4px}
+ .left-calendar::-webkit-scrollbar-thumb{background:#ddd6ce;border-radius:10px}
+ .calendar-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+ .calendar-nav .month-label{font-size:16px;font-weight:500}
+ .calendar-nav .nav-btns{display:flex;gap:3px}
+ .calendar-nav .nav-btns button{padding:3px 10px;border:1px solid #ddd6ce;border-radius:20px;background:#fff;cursor:pointer;font-size:12px}
+ .calendar-nav .nav-btns button:active{background:#f0ebe5}
+ .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+ .calendar-grid .day-label{text-align:center;font-size:10px;font-weight:600;color:#8a7a6a;padding:4px 0}
+ .calendar-grid .day-cell{aspect-ratio:1;border-radius:8px;background:#fcfaf8;border:1px solid #f0ebe5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:0.1s;font-size:12px;font-weight:500;position:relative;min-height:32px}
+ .calendar-grid .day-cell:active{background:#f0ebe5}
+ .calendar-grid .day-cell .num{font-size:13px}
+ .calendar-grid .day-cell .num.today{background:#1e1e1e;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px}
+ .calendar-grid .day-cell .num.other-month{color:#c0b8b0}
+ .calendar-grid .day-cell .dot{width:4px;height:4px;border-radius:50%;background:#2b7a4b;margin-top:1px}
+ .calendar-grid .day-cell .dot.multiple{background:#a07c5b}
+ .calendar-grid .day-cell.selected{background:#ede8e2;border-color:#a07c5b}
+ .calendar-grid .day-cell.empty{background:transparent;border:none;cursor:default}
+ .calendar-grid .day-cell .count-badge{font-size:8px;color:#6b5a4a;background:#ede8e2;border-radius:30px;padding:0 4px;margin-top:1px}
+ .legend{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f0ebe5}
+ .legend-item{display:flex;align-items:center;gap:3px;font-size:9px;color:#4d3e32}
+ .legend-item .color{width:10px;height:10px;border-radius:3px}
+ .right-daily{flex:1;background:#faf8f6;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column}
+ .right-daily::-webkit-scrollbar{width:4px}
+ .right-daily::-webkit-scrollbar-thumb{background:#ddd6ce;border-radius:10px}
+ .daily-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+ .daily-header .date-display{font-size:16px;font-weight:500}
+ .daily-header .date-display .day-name{color:#8a7a6a;font-weight:400;font-size:13px}
+ .daily-header .actions{display:flex;gap:4px;flex-wrap:wrap}
+ .time-grid{flex:1;overflow-y:auto;background:#fff;border-radius:14px;border:1px solid #e8e2da;padding:4px 0}
+ .time-grid::-webkit-scrollbar{width:4px}
+ .time-grid::-webkit-scrollbar-thumb{background:#ddd6ce;border-radius:10px}
+ .time-slot{display:flex;border-bottom:1px solid #f5f2ed;min-height:44px;transition:0.1s}
+ .time-slot:last-child{border-bottom:none}
+ .time-slot .time-label{width:50px;padding:4px 8px;font-size:11px;font-weight:500;color:#6b5a4a;display:flex;align-items:center;justify-content:center;background:#faf8f6;border-right:1px solid #f0ebe5;flex-shrink:0}
+ .time-slot .slot-content{flex:1;padding:4px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px;cursor:pointer;transition:0.1s}
+ .time-slot .slot-content:active{background:#f5f2ed}
+ .time-slot .slot-content .empty-text{color:#c0b8b0;font-size:11px}
+ .time-slot .slot-content .booking-card{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;padding:3px 0}
+ .time-slot .slot-content .booking-card .client{font-weight:500;font-size:12px}
+ .time-slot .slot-content .booking-card .client-type{font-size:8px;font-weight:600;padding:1px 6px;border-radius:30px;text-transform:uppercase;letter-spacing:0.3px}
+ .client-new{background:#e3f0fc;color:#1a5a8a}
+ .client-existing{background:#e6f3ed;color:#1f6b47}
+ .time-slot .slot-content .booking-card .service{font-size:10px;color:#6b5a4a;background:#f0ebe5;padding:1px 6px;border-radius:30px}
+ .time-slot .slot-content .booking-card .phone{font-size:10px;color:#8a7a6a}
+ .time-slot .slot-content .booking-card .status{font-size:9px;font-weight:500;padding:1px 6px;border-radius:30px;text-transform:uppercase;letter-spacing:0.3px}
+ .status-confirmed{background:#e6f3ed;color:#1f6b47}
+ .status-unconfirmed{background:#f3f0e6;color:#8a7a33}
+ .status-cancelled{background:#f3e6e6;color:#b33}
+ .status-rescheduled{background:#f3efe6;color:#b37b33}
+ .status-no-show{background:#f0e6e6;color:#8a4a4a}
+ .time-slot .slot-content .booking-card .actions{display:flex;gap:3px;margin-left:auto}
+ .time-slot .slot-content .booking-card .actions button{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px;transition:0.1s}
+ .time-slot .slot-content .booking-card .actions button:active{background:#f0ebe5}
+ .time-slot .slot-content .booking-card .actions .edit-btn{color:#4d3e32}
+ .time-slot .slot-content .booking-card .actions .delete-btn{color:#b33}
+ .admin-panel{background:#fff;border-radius:14px;border:1px solid #e8e2da;padding:14px;margin-bottom:10px;display:none}
+ .admin-panel.show{display:block}
+ .admin-panel h3{font-size:14px;font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+ .admin-panel .service-item-admin{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe5;font-size:12px}
+ .admin-panel .service-item-admin .name{font-weight:450}
+ .admin-panel .service-item-admin .price{color:#6b5a4a}
+ .admin-panel .service-item-admin .actions{display:flex;gap:3px}
+ .admin-panel .service-item-admin .actions button{background:none;border:none;cursor:pointer;font-size:12px;padding:2px 5px}
+ .admin-panel .add-service-row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+ .admin-panel .add-service-row input{flex:1;padding:6px 10px;border:1px solid #ddd6ce;border-radius:10px;font-size:12px;min-width:70px}
+ .admin-panel .add-service-row input:focus{outline:none;border-color:#a07c5b}
+ .download-section{background:#f8f6f3;border-radius:10px;padding:10px 12px;margin-bottom:10px;border:1px solid #f0ebe5}
+ .download-section h4{font-size:12px;font-weight:500;margin-bottom:6px;color:#4d3e32}
+ .download-section .download-options{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .download-section .download-options select{padding:5px 10px;border:1px solid #ddd6ce;border-radius:10px;font-size:11px;background:#fff;flex:1;min-width:120px}
+ .appointment-list{background:#fff;border-radius:14px;border:1px solid #e8e2da;padding:10px 12px;max-height:180px;overflow-y:auto;margin-top:6px}
+ .appointment-list::-webkit-scrollbar{width:4px}
+ .appointment-list::-webkit-scrollbar-thumb{background:#ddd6ce;border-radius:10px}
+ .appointment-list .appt-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f5f2ed;font-size:11px;gap:4px;flex-wrap:wrap}
+ .appointment-list .appt-item:last-child{border-bottom:none}
+ .appointment-list .appt-item .info{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ .appointment-list .appt-item .info .name{font-weight:500;font-size:12px}
+ .appointment-list .appt-item .info .service{color:#6b5a4a;font-size:10px;background:#f0ebe5;padding:1px 6px;border-radius:30px}
+ .appointment-list .appt-item .info .phone{color:#8a7a6a;font-size:10px}
+ .appointment-list .appt-item .info .client-type{font-size:8px;font-weight:600;padding:1px 6px;border-radius:30px}
+ .appointment-list .appt-item .info .status{font-size:9px;font-weight:500;padding:1px 6px;border-radius:30px}
+ .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px;backdrop-filter:blur(4px)}
+ .modal-overlay.show{display:flex}
+ .modal{background:#fff;border-radius:24px;padding:20px 18px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+ .modal h2{font-size:18px;font-weight:500;margin-bottom:12px}
+ .modal label{display:block;font-size:12px;font-weight:500;margin:8px 0 3px;color:#4d3e32}
+ .modal input,.modal select{width:100%;padding:10px 12px;border:1px solid #ddd6ce;border-radius:12px;font-size:14px;background:#fcfaf8}
+ .modal input:focus,.modal select:focus{outline:none;border-color:#a07c5b}
+ .modal .btn-row{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+ .modal .btn-row .btn{flex:1;min-width:60px;font-size:13px;padding:10px 12px}
+ .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1e1e;color:#fff;padding:10px 20px;border-radius:40px;font-size:13px;z-index:2000;transition:0.3s;max-width:90%;text-align:center}
+ .toast.hidden{opacity:0;transform:translateX(-50%) translateY(20px);pointer-events:none}
+ .empty-state{color:#c0b8b0;text-align:center;padding:16px 0;font-size:12px}
+ @media (max-width:768px){
+ .main-layout{flex-direction:column;height:auto;min-height:calc(100vh - 56px)}
+ .left-calendar{width:100%;max-width:100%;border-right:none;border-bottom:1px solid #e8e2da;padding:12px;max-height:300px;position:sticky;top:56px;z-index:10;background:#fff}
+ .right-daily{height:auto;min-height:400px;padding:10px 12px;padding-bottom:80px}
+ .top-bar{padding:8px 12px;height:auto;gap:4px;position:sticky;top:0;z-index:20}
+ .top-bar .brand{font-size:16px}
+ .time-slot .time-label{width:44px;font-size:10px;padding:3px 5px}
+ .admin-toggle-desktop{display:none !important}
+ .admin-toggle-mobile{display:inline-block !important}
+ .download-section .download-options{flex-direction:column;align-items:stretch}
+ .download-section .download-options select{width:100%}
+ }
+ @media (min-width:769px){.admin-toggle-mobile{display:none !important}}
+ </style>
+</head>
+<body>
+ <div class="top-bar">
+ <div class="brand">Christine <span>Joy</span></div>
+ <div class="right">
+ <span class="live-badge"><span class="live-dot"></span>Live</span>
+ <button class="btn btn-sm btn-outline admin-toggle-desktop" id="adminToggleBtn"> Admin</button>
+ <button class="btn btn-sm btn-outline admin-toggle-mobile" id="adminToggleBtnMobile"> </button>
+ <button class="btn btn-sm" id="newBookingBtn">+ New</button>
+ </div>
+ </div>
+ <div id="toast" class="toast hidden"></div>
+ <div class="main-layout">
+ <div class="left-calendar">
+ <div class="calendar-nav">
+ <span class="month-label" id="monthLabel">January 2026</span>
+ <div class="nav-btns">
+ <button id="prevMonth">‹</button>
+ <button id="todayBtn">Today</button>
+ <button id="nextMonth">›</button>
+ </div>
+ </div>
+ <div class="calendar-grid" id="calendarGrid"></div>
+ <div class="legend">
+ <span class="legend-item"><span class="color" style="background:#1f6b47;"></span> Confirmed</span>
+ <span class="legend-item"><span class="color" style="background:#8a7a33;"></span> Unconfirmed</span>
+ <span class="legend-item"><span class="color" style="background:#b33;"></span> Cancelled</span>
+ <span class="legend-item"><span class="color" style="background:#b37b33;"></span> Rescheduled</span>
+ <span class="legend-item"><span class="color" style="background:#8a4a4a;"></span> No Show</span>
+ </div>
+ </div>
+ <div class="right-daily">
+ <div class="admin-panel" id="adminPanel">
+ <h3> Admin Panel <div style="display:flex; gap:4px; flex-wrap:wrap;"><button class="btn btn-sm btn-outline" id="closeAdminBtn">✕</button></div></h3>
+ <div class="download-section">
+ <h4> Download Clients</h4>
+ <div class="download-options">
+ <select id="downloadFilter">
+ <option value="all"> All Clients</option>
+ <option value="new"> New Clients Only</option>
+ <option value="existing"> Existing Clients Only</option>
+ <option value="confirmed"> Confirmed Only</option>
+ <option value="unconfirmed"> Unconfirmed Only</option>
+ <option value="cancelled"> Cancelled Only</option>
+ <option value="rescheduled"> Rescheduled Only</option>
+ <option value="no-show"> No Show Only</option>
+ <option value="today"> Today's Clients</option>
+ <option value="week"> This Week's Clients</option>
+ <option value="month"> This Month's Clients</option>
+ </select>
+ <button class="btn btn-sm btn-download" id="downloadClientsBtn">⬇ Download CSV</button>
+ </div>
+ </div>
+ <div style="margin-bottom:10px;">
+ <h4 style="font-size:12px; font-weight:500; margin-bottom:4px;">Services</h4>
+ <div id="adminServiceList"></div>
+ <div class="add-service-row">
+ <input type="text" id="newServiceName" placeholder="Service" />
+ <input type="text" id="newServicePrice" placeholder="Price" style="max-width:80px;" />
+ <button class="btn btn-sm btn-success" id="addServiceBtn">Add</button>
+ </div>
+ </div>
+ <div>
+ <h4 style="font-size:12px; font-weight:500; margin-bottom:4px;">All Appointments <span style="font-weight:400; color:#8a7a6a; font-size:11px;" id="totalApptCount">(0)</span></h4>
+ <div class="appointment-list" id="appointmentList"><div class="empty-state">No appointments</div></div>
+ </div>
+ </div>
+ <div class="daily-header">
+ <div class="date-display"><span id="dayDateDisplay">Today</span> <span class="day-name" id="dayNameDisplay"></span></div>
+ <div class="actions">
+ <button class="btn btn-sm btn-outline" id="prevDayBtn">←</button>
+ <button class="btn btn-sm btn-outline" id="nextDayBtn">→</button>
+ </div>
+ </div>
+ <div class="time-grid" id="timeGrid"><div class="empty-state">Loading...</div></div>
+ </div>
+ </div>
+ <div class="modal-overlay" id="modalOverlay">
+ <div class="modal">
+ <h2 id="modalTitle">Booking</h2>
+ <input type="hidden" id="editBookingId" />
+ <label>Client Name</label>
+ <input type="text" id="editName" placeholder="Full name" />
+ <label>WhatsApp</label>
+ <input type="tel" id="editPhone" placeholder="50 123 4567" />
+ <label>Client Type</label>
+ <select id="editClientType"><option value="new"> New Client</option><option value="existing"> Existing Client</option></select>
+ <label>Service</label>
+ <select id="editService"></select>
+ <label>Status</label>
+ <select id="editStatus">
+ <option value="confirmed"> Confirmed</option>
+ <option value="unconfirmed"> Unconfirmed</option>
+ <option value="cancelled"> Cancelled</option>
+ <option value="rescheduled"> Rescheduled</option>
+ <option value="no-show"> No Show</option>
+ </select>
+ <label>Date</label>
+ <input type="date" id="editDate" />
+ <label>Time (24hr)</label>
+ <input type="time" id="editTime" step="1800" />
+ <div class="btn-row">
+ <button class="btn btn-outline" id="modalCancel">Cancel</button>
+ <button class="btn btn-success" id="modalSave">Save</button>
+ <button class="btn btn-danger" id="modalDelete" style="display:none;">Delete</button>
+ </div>
+ </div>
+ </div>
+ <script>
+ (function(){const DEFAULT_SERVICES=[{id:'s1',name:'Teen Facial',price:450},{id:'s2',name:'Signature Glow Facial',price:1200},{id:'s3',name:'The Glow Up',price:1500},{id:'s4',name:'Acne Treatment Facial',price:900},{id:'s5',name:'Deep Cleansing Facial',price:550},{id:'s6',name:'Vitamin C Facial',price:700},{id:'s7',name:'Extraction Facial',price:250},{id:'s8',name:'Hydra-Dermabrasion Facial',price:650},{id:'s9',name:'Advanced Microneedling Treatment',price:1800},{id:'s10',name:'Enzyme Facial',price:750},{id:'s11',name:'Dermaplaning',price:200},{id:'s12',name:'Microneedling with Peel',price:1300},{id:'s13',name:'Hydra with Nano-Fusion',price:999}];
+ const STORAGE_SERVICES='cj_services';const STORAGE_BOOKINGS='cj_bookings';const CHANNEL_NAME='cj_channel';
+ let services=[],bookings=[],currentDate=new Date(),selectedDate=getTodayStr(),editingId=null,adminVisible=false;
+ const $=id=>document.getElementById(id);
+ const calendarGrid=$('calendarGrid'),monthLabel=$('monthLabel'),timeGrid=$('timeGrid'),dayDateDisplay=$('dayDateDisplay'),dayNameDisplay=$('dayNameDisplay');
+ const modalOverlay=$('modalOverlay'),modalTitle=$('modalTitle'),editBookingId=$('editBookingId'),editName=$('editName'),editPhone=$('editPhone'),editClientType=$('editClientType'),editService=$('editService'),editStatus=$('editStatus'),editDate=$('editDate'),editTime=$('editTime'),modalSave=$('modalSave'),modalCancel=$('modalCancel'),modalDelete=$('modalDelete'),toast=$('toast'),adminPanel=$('adminPanel'),adminServiceList=$('adminServiceList'),appointmentList=$('appointmentList'),totalApptCount=$('totalApptCount'),downloadFilter=$('downloadFilter');
+ let channel=null;try{channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=function(e){if(e.data&&e.data.type==='update'){services=e.data.services;bookings=e.data.bookings;renderAll();showToast(' Updated from another tab');}}}catch(e){}
+ function broadcastUpdate(){if(channel){try{channel.postMessage({type:'update',services,bookings});}catch(e){}}}
+ function loadData(){const savedServices=localStorage.getItem(STORAGE_SERVICES);services=savedServices?JSON.parse(savedServices):[...DEFAULT_SERVICES];const savedBookings=localStorage.getItem(STORAGE_BOOKINGS);bookings=savedBookings?JSON.parse(savedBookings):[];}
+ function saveServices(){localStorage.setItem(STORAGE_SERVICES,JSON.stringify(services));broadcastUpdate();}
+ function saveBookings(){localStorage.setItem(STORAGE_BOOKINGS,JSON.stringify(bookings));broadcastUpdate();}
+ function getService(id){return services.find(s=>s.id===id);}
+ function formatPrice(p){return 'AED '+Number(p).toLocaleString();}
+ function getTodayStr(){return new Date().toISOString().split('T')[0];}
+ function getDayName(dateStr){return new Date(dateStr+'T00:00:00').toLocaleString('en-US',{weekday:'long'});}
+ function formatDateDisplay(dateStr){const d=new Date(dateStr+'T00:00:00');return d.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric'});}
+ function showToast(msg,duration=2500){toast.textContent=msg;toast.classList.remove('hidden');clearTimeout(toast._timer);toast._timer=setTimeout(()=>toast.classList.add('hidden'),duration);}
+ function sortBookings(list){return [...list].sort((a,b)=>a.time.localeCompare(b.time));}
+ function getStatusClass(status){const map={confirmed:'status-confirmed',unconfirmed:'status-unconfirmed',cancelled:'status-cancelled',rescheduled:'status-rescheduled','no-show':'status-no-show'};return map[status]||'status-confirmed';}
+ function getStatusEmoji(status){const map={confirmed:' ',unconfirmed:' ',cancelled:' ',rescheduled:' ','no-show':' '};return map[status]||' ';}
+ function getClientTypeClass(type){return type==='new'?'client-new':'client-existing';}
+ function getClientTypeLabel(type){return type==='new'?' New':' Existing';}
+ function generateTimeSlots(){const slots=[];for(let h=9;h<=20;h++){for(let m=0;m<60;m+=30){const hour=h.toString().padStart(2,'0');const min=m.toString().padStart(2,'0');const time=`${hour}:${min}`;if(time==='13:00'||time==='13:30')continue;slots.push(time);}}return slots;}
+ function renderCalendar(){const year=currentDate.getFullYear();const month=currentDate.getMonth();const firstDay=new Date(year,month,1).getDay();const daysInMonth=new Date(year,month+1,0).getDate();const daysInPrevMonth=new Date(year,month,0).getDate();const today=getTodayStr();monthLabel.textContent=new Date(year,month).toLocaleString('en-US',{month:'long',year:'numeric'});let html='';const dayNames=['Su','Mo','Tu','We','Th','Fr','Sa'];dayNames.forEach(d=>{html+=`<div class="day-label">${d}</div>`;});const startOffset=firstDay;for(let i=startOffset-1;i>=0;i--){const day=daysInPrevMonth-i;html+=`<div class="day-cell empty"><span class="num other-month">${day}</span></div>`;}for(let day=1;day<=daysInMonth;day++){const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const isToday=dateStr===today;const isSelected=dateStr===selectedDate;const dayBookings=bookings.filter(b=>b.date===dateStr);let cls='day-cell';if(isSelected)cls+=' selected';const dotHtml=dayBookings.length>0?`<div class="dot ${dayBookings.length>1?'multiple':''}"></div><span class="count-badge">${dayBookings.length}</span>`:'';html+=`<div class="${cls}" data-date="${dateStr}" onclick="selectDate('${dateStr}')"><span class="num ${isToday?'today':''}">${day}</span>${dotHtml}</div>`;}const totalCells=startOffset+daysInMonth;const remaining=(7-(totalCells%7))%7;for(let day=1;day<=remaining;day++){html+=`<div class="day-cell empty"><span class="num other-month">${day}</span></div>`;}calendarGrid.innerHTML=html;}
+ function renderDailyView(){if(!selectedDate){timeGrid.innerHTML=`<div class="empty-state">Select a date</div>`;return;}dayDateDisplay.textContent=formatDateDisplay(selectedDate);dayNameDisplay.textContent=getDayName(selectedDate);const slots=generateTimeSlots();const dayBookings=bookings.filter(b=>b.date===selectedDate);if(slots.length===0){timeGrid.innerHTML=`<div class="empty-state">No time slots available</div>`;return;}let html='';slots.forEach(time=>{const booking=dayBookings.find(b=>b.time===time);const isBooked=!!booking;let content='';if(isBooked&&booking){const s=getService(booking.serviceId);const statusClass=getStatusClass(booking.status||'confirmed');const emoji=getStatusEmoji(booking.status||'confirmed');const clientTypeClass=getClientTypeClass(booking.clientType||'new');const clientTypeLabel=getClientTypeLabel(booking.clientType||'new');content=`<div class="booking-card"><span class="client">${booking.clientName}</span><span class="client-type ${clientTypeClass}">${clientTypeLabel}</span><span class="service">${s?s.name:'deleted'}</span><span class="phone"> ${booking.phone}</span><span class="status ${statusClass}">${emoji} ${booking.status||'confirmed'}</span><div class="actions"><button class="edit-btn" onclick="openEdit('${booking.id}')">✎</button><button class="delete-btn" onclick="deleteBooking('${booking.id}')">✕</button></div></div>`;}else{content=`<span class="empty-text">— Available</span>`;}html+=`<div class="time-slot" onclick="${isBooked?'':`openNew('${selectedDate}','${time}')`}"><div class="time-label">${time}</div><div class="slot-content">${content}</div></div>`;});timeGrid.innerHTML=html;}
+ function renderAdminServices(){if(!adminServiceList)return;if(services.length===0){adminServiceList.innerHTML=`<div class="empty-state">No services</div>`;return;}let html='';services.forEach(s=>{html+=`<div class="service-item-admin"><span class="name">${s.name}</span><span class="price">${formatPrice(s.price)}</span><div class="actions"><button onclick="editService('${s.id}')">✎</button><button onclick="deleteService('${s.id}')" style="color:#b33;">✕</button></div></div>`;});adminServiceList.innerHTML=html;}
+ function renderAppointmentList(){if(!appointmentList)return;totalApptCount
